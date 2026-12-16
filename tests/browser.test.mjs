@@ -159,6 +159,8 @@ for (const engine of ENGINES) {
       await page.selectOption("#letters", "din2022");
       await page.selectOption("#digits", "zh");
       assert.deepEqual(await spelledRows(page), ["Ö Umlaut Offenbach", "7 拐 guǎi"]);
+      await page.fill("#text", "STRA\u1e9eE");
+      assert.equal((await spelledRows(page))[4], "\u1e9e Eszett");
       await finish();
     });
 

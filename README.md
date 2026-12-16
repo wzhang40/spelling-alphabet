@@ -25,7 +25,7 @@ The table under the text box shows every letter and digit with its word and, in 
 
 ## Limits
 
-- **Characters.** Letters and digits in the chosen styles. A letter with an accent that the style has no word for is spelled as the plain letter, and says so ("as E"). A point between two digits is said as "Decimal" (点 in Chinese). Anything else is shown as it is, and the page says so: "No word for: # (say as is)". Spaces between words show as a gap.
+- **Characters.** Letters and digits in the chosen styles. A letter with an accent that the style has no word for is spelled as the plain letter, and says so ("as E"). The capital ẞ, as in all-capital German, is spelled like ß. A point between two digits is said as "Decimal" (点 in Chinese). Anything else is shown as it is, and the page says so: "No word for: # (say as is)". Spaces between words show as a gap.
 - **Length.** At most 100 characters.
 - **Pronunciations** are given only for the international styles, as the sources give them. The German and Chinese styles show the words only, with pinyin for Chinese.
 - **Not included.** Older and other alphabets (the 1940s "Able, Baker", police alphabets, other national tables), and punctuation words, which the international standard doesn't define. Each can be added as another style.

@@ -10,7 +10,7 @@ What building this taught, especially surprises and mistakes. Lessons marked **(
 
 ## Code
 
-- **(general) `'ß'.toUpperCase()` is `'SS'`.** Looking letters up in a table by upper case needs a special case for ß.
+- **(general) `'ß'.toUpperCase()` is `'SS'`.** Looking letters up in a table by upper case needs a special case for ß. The capital ẞ (U+1E9E, official since 2017) is its own character, and `'ẞ'.toUpperCase()` stays `'ẞ'`, so it needs mapping to ß too. A reviewer caught this.
 - **(general) Sorting German letters needs a German comparison.** `localeCompare(b, 'de')` puts Ä after A and Sch after S.
 
 ## Testing

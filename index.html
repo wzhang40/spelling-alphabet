@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8NWfTp3YwHG73UBpNn8grmTgiMqcOcBYaSoRkKchffo='; style-src 'sha256-YMqjfBTOx/zaA42ZTq9LYsI/dhFxgDtf1e2+0aPOgfM='; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HxqQDU6hl2NJRHnfzFGoZIQAVuPk135xrdF8EdtqOSM='; style-src 'sha256-YMqjfBTOx/zaA42ZTq9LYsI/dhFxgDtf1e2+0aPOgfM='; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
@@ -154,7 +154,7 @@ function spell(input, letters, digits) {
     // A decimal point is a point between two digits.
     const isDigit = (c) => c !== undefined && c >= '0' && c <= '9';
     if (ch === '.' && isDigit(chars[i - 1]) && isDigit(chars[i + 1])) { items.push(item(ch, digits['.'])); continue; }
-    const upper = ch === '\u00df' ? ch : ch.toUpperCase();
+    const upper = ch === '\u00df' || ch === '\u1e9e' ? '\u00df' : ch.toUpperCase();
     // A letter with an accent the style has no word for is spelled as the plain letter.
     const plain = upper.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const entry = isDigit(ch) ? digits[ch] : letters[upper] || (/^[A-Z]$/.test(plain) ? letters[plain] : undefined);

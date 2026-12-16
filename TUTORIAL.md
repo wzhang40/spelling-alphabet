@@ -101,7 +101,7 @@ Only the traditional German style has `SCH` and `CH`, so other styles spell them
 **Lines 157-162: looking up a letter or digit**
 
 ```js
-    const upper = ch === '\u00df' ? ch : ch.toUpperCase();
+    const upper = ch === '\u00df' || ch === '\u1e9e' ? '\u00df' : ch.toUpperCase();
     // A letter with an accent the style has no word for is spelled as the plain letter.
     const plain = upper.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const entry = isDigit(ch) ? digits[ch] : letters[upper] || (/^[A-Z]$/.test(plain) ? letters[plain] : undefined);
@@ -109,7 +109,7 @@ Only the traditional German style has `SCH` and `CH`, so other styles spell them
     else { items.push({ shown: ch, word: '', say: '' }); if (!missing.includes(ch)) missing.push(ch); }
 ```
 
-`'ß'.toUpperCase()` is `'SS'`, so ß is kept as it is. `normalize('NFD')` splits `é` into `e` and an accent mark, and the `replace` drops the mark, so `é` is spelled as E in the international style, with a note. In the German styles `Ä` has its own word and is found first. Anything else goes on the `missing` list.
+`'ß'.toUpperCase()` is `'SS'`, so ß is kept as it is, and the capital ẞ (used in all-capital German, such as STRAẞE) is looked up as ß. `normalize('NFD')` splits `é` into `e` and an accent mark, and the `replace` drops the mark, so `é` is spelled as E in the international style, with a note. In the German styles `Ä` has its own word and is found first. Anything else goes on the `missing` list.
 
 ## 5. Showing it, safely
 
