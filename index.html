@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8NWfTp3YwHG73UBpNn8grmTgiMqcOcBYaSoRkKchffo='; style-src 'sha256-YMqjfBTOx/zaA42ZTq9LYsI/dhFxgDtf1e2+0aPOgfM='; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Spelling Alphabet</title>
+<style>
+body { max-width: 48rem; margin: 0 auto; padding: 1rem; background: Canvas; color: CanvasText; font: 1rem system-ui, sans-serif; }
+h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+h2 { font-size: 1rem; margin: 1.25rem 0 0.5rem; }
+label { display: block; margin: 0.75rem 0 0.25rem; }
+p, ul { margin: 0.5rem 0; }
+input, select { box-sizing: border-box; max-width: 100%; font: inherit; padding: 0.3rem; }
+#text { width: 100%; }
+.styles { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.note { color: GrayText; font-size: 0.875rem; }
+#message { min-height: 1.25em; }
+#spelled { list-style: none; padding: 0; margin: 0.5rem 0; }
+#spelled li { display: flex; align-items: baseline; gap: 0.75rem; padding: 0.3rem 0; border-bottom: 1px solid GrayText; }
+#spelled li.gap { border-bottom: none; padding: 0.15rem 0; }
+#spelled .ch { min-width: 2.5rem; font: 1.25rem ui-monospace, monospace; }
+#spelled .word { font-size: 1.5rem; font-weight: 600; }
+.say { color: GrayText; font-size: 0.875rem; }
+#table { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 0 1rem; margin: 0; }
+#table div { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.2rem 0; border-bottom: 1px solid GrayText; }
+#table dt { min-width: 1.5rem; font: 600 1rem ui-monospace, monospace; }
+#table dd { margin: 0; }
+#table dd .say { display: block; }
+a { color: LinkText; }
+@media print {
+  .noprint { display: none !important; }
+  body { max-width: none; padding: 0; }
+  #table div { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<h1>Spelling Alphabet</h1>
+<p class="noprint">How to spell letters and digits aloud on a noisy phone call: say a word for each one.</p>
+<div class="styles">
+<label>Letters<br>
+<select id="letters">
+<option value="icao" selected>International (ICAO, ITU, NATO)</option>
+<option value="din2022">German, DIN 5009:2022 (cities)</option>
+<option value="din1950">German, traditional (names)</option>
+</select></label>
+<label>Digits<br>
+<select id="digits">
+<option value="icao" selected>International (ICAO)</option>
+<option value="itu">Maritime (ITU figure code)</option>
+<option value="zh">Chinese radio (&#27934;&#24186;&#20004;&#25296;)</option>
+</select></label>
+</div>
+<div class="noprint">
+<label for="text">Spell this</label>
+<input id="text" type="text" maxlength="100" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" writingsuggestions="false" placeholder="a name, a code, a number">
+<p id="message" class="note" role="status"></p>
+<ol id="spelled" aria-live="polite"></ol>
+</div>
+<h2 id="tableTitle"></h2>
+<dl id="table"></dl>
+<h2>How to say it</h2>
+<ul>
+<li>Say &#8220;I spell&#8221;, then one word for each letter.</li>
+<li>Say digits one at a time: 125 is &#8220;one two five&#8221;. Say &#8220;decimal&#8221; for a decimal point.</li>
+<li>In the international style, stress the syllables in capitals.</li>
+</ul>
+<h2>Sources</h2>
+<ul class="note">
+<li>International letters and digits: ICAO Annex 10, Volume II, 5.2.1.3 and 5.2.1.4, the same as ITU Radio Regulations Appendix 14 and NATO. Pronunciations as printed in <a href="https://www.faa.gov/air_traffic/publications/atpubs/atc_html/chap2_section_4.html" rel="noreferrer">FAA Order JO 7110.65, Table 2-4-1</a>; &#8220;Decimal&#8221; from ICAO Annex 10.</li>
+<li>Maritime digits: <a href="https://www.itu.int/pub/R-REG-RR" rel="noreferrer">ITU Radio Regulations</a>, Appendix 14, figure code.</li>
+<li>German: <a href="https://www.dinmedia.de/de/norm/din-5009/352073096" rel="noreferrer">DIN 5009:2022-06</a>; the traditional names are DIN 5009 before 2022, still used by German emergency services radio.</li>
+<li>Chinese digits: the reading used in Chinese air traffic radio, as in <a href="https://www.tup.tsinghua.edu.cn/upload/books/yz/095871-01.pdf" rel="noreferrer">&#31354;&#20013;&#20132;&#36890;&#31649;&#21046;&#21592;&#26080;&#32447;&#30005;&#38470;&#31354;&#36890;&#35805;, table 1-9</a> (Tsinghua University Press).</li>
+</ul>
+<script>
+'use strict';
+// Spelling Alphabet: shows the word to say for each letter and digit, and spells typed text.
+// MIT Licence, copyright wzhang40. TUTORIAL.md explains every part.
+
+const MAX_CHARACTERS = 100; // the most characters of text, also the text box's maxlength
+
+// Each style maps a character to [word, how to say it]. The README names the source of each.
+const LETTER_STYLES = {
+  icao: { title: 'International (ICAO, ITU, NATO)', words: {
+    A: ['Alfa', 'AL-fah'], B: ['Bravo', 'BRAH-voh'], C: ['Charlie', 'CHAR-lee'], D: ['Delta', 'DELL-tah'],
+    E: ['Echo', 'ECK-oh'], F: ['Foxtrot', 'FOKS-trot'], G: ['Golf', 'GOLF'], H: ['Hotel', 'hoh-TELL'],
+    I: ['India', 'IN-dee ah'], J: ['Juliett', 'JEW-lee ett'], K: ['Kilo', 'KEY-loh'], L: ['Lima', 'LEE-mah'],
+    M: ['Mike', 'MIKE'], N: ['November', 'noh-VEM-ber'], O: ['Oscar', 'OSS-cah'], P: ['Papa', 'pah-PAH'],
+    Q: ['Quebec', 'keh-BECK'], R: ['Romeo', 'ROW-me oh'], S: ['Sierra', 'see-AIR-ah'], T: ['Tango', 'TANG-go'],
+    U: ['Uniform', 'YOU-nee form'], V: ['Victor', 'VIK-tah'], W: ['Whiskey', 'WISS-key'], X: ['X-ray', 'ECK-sray'],
+    Y: ['Yankee', 'YAN-gkey'], Z: ['Zulu', 'ZOO-loo'],
+  } },
+  din2022: { title: 'German, DIN 5009:2022', words: {
+    A: ['Aachen'], '\u00c4': ['Umlaut Aachen'], B: ['Berlin'], C: ['Chemnitz'], D: ['D\u00fcsseldorf'], E: ['Essen'],
+    F: ['Frankfurt'], G: ['Goslar'], H: ['Hamburg'], I: ['Ingelheim'], J: ['Jena'], K: ['K\u00f6ln'],
+    L: ['Leipzig'], M: ['M\u00fcnchen'], N: ['N\u00fcrnberg'], O: ['Offenbach'], '\u00d6': ['Umlaut Offenbach'], P: ['Potsdam'],
+    Q: ['Quickborn'], R: ['Rostock'], S: ['Salzwedel'], '\u00df': ['Eszett'], T: ['T\u00fcbingen'], U: ['Unna'],
+    '\u00dc': ['Umlaut Unna'], V: ['V\u00f6lklingen'], W: ['Wuppertal'], X: ['Xanten'], Y: ['Ypsilon'], Z: ['Zwickau'],
+  } },
+  din1950: { title: 'German, traditional (DIN 5009 before 2022)', words: {
+    A: ['Anton'], '\u00c4': ['\u00c4rger'], B: ['Berta'], C: ['C\u00e4sar'], CH: ['Charlotte'], D: ['Dora'], E: ['Emil'],
+    F: ['Friedrich'], G: ['Gustav'], H: ['Heinrich'], I: ['Ida'], J: ['Julius'], K: ['Kaufmann'],
+    L: ['Ludwig'], M: ['Martha'], N: ['Nordpol'], O: ['Otto'], '\u00d6': ['\u00d6konom'], P: ['Paula'], Q: ['Quelle'],
+    R: ['Richard'], S: ['Samuel'], SCH: ['Schule'], '\u00df': ['Eszett'], T: ['Theodor'], U: ['Ulrich'],
+    '\u00dc': ['\u00dcbermut'], V: ['Viktor'], W: ['Wilhelm'], X: ['Xanthippe'], Y: ['Ypsilon'], Z: ['Zacharias'],
+  } },
+};
+const DIGIT_STYLES = {
+  icao: { title: 'International (ICAO)', words: {
+    0: ['Zero', 'ZE-ro'], 1: ['One', 'WUN'], 2: ['Two', 'TOO'], 3: ['Three', 'TREE'], 4: ['Four', 'FOW-er'],
+    5: ['Five', 'FIFE'], 6: ['Six', 'SIX'], 7: ['Seven', 'SEV-en'], 8: ['Eight', 'AIT'], 9: ['Nine', 'NIN-er'],
+    '.': ['Decimal', 'DAY-SEE-MAL'],
+  } },
+  itu: { title: 'Maritime (ITU figure code)', words: {
+    0: ['Nadazero', 'NAH-DAH-ZAY-ROH'], 1: ['Unaone', 'OO-NAH-WUN'], 2: ['Bissotwo', 'BEES-SOH-TOO'],
+    3: ['Terrathree', 'TAY-RAH-TREE'], 4: ['Kartefour', 'KAR-TAY-FOWER'], 5: ['Pantafive', 'PAN-TAH-FIVE'],
+    6: ['Soxisix', 'SOK-SEE-SIX'], 7: ['Setteseven', 'SAY-TAY-SEVEN'], 8: ['Oktoeight', 'OK-TOH-AIT'],
+    9: ['Novenine', 'NO-VAY-NINER'], '.': ['Decimal', 'DAY-SEE-MAL'],
+  } },
+  zh: { title: 'Chinese radio', words: {
+    0: ['\u6d1e', 'd\u00f2ng'], 1: ['\u5e7a', 'y\u0101o'], 2: ['\u4e24', 'li\u01ceng'], 3: ['\u4e09', 's\u0101n'], 4: ['\u56db', 's\u00ec'],
+    5: ['\u4e94', 'w\u01d4'], 6: ['\u516d', 'li\u00f9'], 7: ['\u62d0', 'gu\u01cei'], 8: ['\u516b', 'b\u0101'], 9: ['\u4e5d', 'ji\u01d4'], '.': ['\u70b9', 'di\u01cen'],
+  } },
+};
+
+const text = document.getElementById('text');
+const lettersChoice = document.getElementById('letters');
+const digitsChoice = document.getElementById('digits');
+const message = document.getElementById('message');
+const spelled = document.getElementById('spelled');
+const table = document.getElementById('table');
+const tableTitle = document.getElementById('tableTitle');
+
+// Turns text into a list of { shown, word, say } items, one per letter or digit, and
+// { gap: true } for spaces. Characters with no word keep word '' and are listed in `missing`.
+function spell(input, letters, digits) {
+  const items = [];
+  const missing = [];
+  const chars = [...input];
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    if (/\s/.test(ch)) {
+      if (items.length && !items.at(-1).gap) items.push({ gap: true });
+      continue;
+    }
+    // Traditional German spells "sch" and "ch" with one word each.
+    const three = chars.slice(i, i + 3).join('').toUpperCase();
+    const two = chars.slice(i, i + 2).join('').toUpperCase();
+    if (letters.SCH && three === 'SCH') { items.push(item(chars.slice(i, i + 3).join(''), letters.SCH)); i += 2; continue; }
+    if (letters.CH && two === 'CH') { items.push(item(chars.slice(i, i + 2).join(''), letters.CH)); i += 1; continue; }
+    // A decimal point is a point between two digits.
+    const isDigit = (c) => c !== undefined && c >= '0' && c <= '9';
+    if (ch === '.' && isDigit(chars[i - 1]) && isDigit(chars[i + 1])) { items.push(item(ch, digits['.'])); continue; }
+    const upper = ch === '\u00df' ? ch : ch.toUpperCase();
+    // A letter with an accent the style has no word for is spelled as the plain letter.
+    const plain = upper.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const entry = isDigit(ch) ? digits[ch] : letters[upper] || (/^[A-Z]$/.test(plain) ? letters[plain] : undefined);
+    if (entry) items.push(item(ch, entry, upper !== plain && !letters[upper] ? plain : ''));
+    else { items.push({ shown: ch, word: '', say: '' }); if (!missing.includes(ch)) missing.push(ch); }
+  }
+  if (items.length && items.at(-1).gap) items.pop();
+  return { items, missing };
+}
+
+function item(shown, [word, say = ''], asPlain = '') {
+  return { shown, word, say: asPlain ? `as ${asPlain}${say ? ', ' + say : ''}` : say };
+}
+
+// Makes an element with the given class and text. Text is never read as HTML.
+function element(tag, className, content) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (content) node.textContent = content;
+  return node;
+}
+
+function showSpelling() {
+  const letters = LETTER_STYLES[lettersChoice.value].words;
+  const digits = DIGIT_STYLES[digitsChoice.value].words;
+  const { items, missing } = spell(text.value, letters, digits);
+  spelled.replaceChildren(...items.map((it) => {
+    if (it.gap) return element('li', 'gap', '');
+    const row = element('li', '', '');
+    row.append(element('span', 'ch', it.shown), element('span', 'word', it.word || '(say as is)'), element('span', 'say', it.say));
+    return row;
+  }));
+  message.textContent = missing.length ? `No word for: ${missing.join(' ')} (say as is)` : '';
+}
+
+function showTable() {
+  const letterStyle = LETTER_STYLES[lettersChoice.value];
+  const digitStyle = DIGIT_STYLES[digitsChoice.value];
+  tableTitle.textContent = `Letters: ${letterStyle.title}. Digits: ${digitStyle.title}`;
+  const rows = [...Object.entries(letterStyle.words), ...Object.entries(digitStyle.words)];
+  rows.sort(([a], [b]) => order(a) - order(b) || a.localeCompare(b, 'de'));
+  table.replaceChildren(...rows.map(([ch, [word, say]]) => {
+    const row = element('div', '', '');
+    const dd = element('dd', '', word);
+    if (say) dd.append(element('span', 'say', say));
+    row.append(element('dt', '', ch === '.' ? 'point' : ch.length > 1 ? ch[0] + ch.slice(1).toLowerCase() : ch), dd);
+    return row;
+  }));
+}
+
+// Letters first, in alphabetical order, then digits, then the decimal point.
+function order(ch) {
+  return /\d/.test(ch) ? 1 : ch === '.' ? 2 : 0;
+}
+
+function update() {
+  showTable();
+  showSpelling();
+}
+
+text.addEventListener('input', showSpelling);
+lettersChoice.addEventListener('change', update);
+digitsChoice.addEventListener('change', update);
+update();
+</script>
+</body>
+</html>
