@@ -96,7 +96,9 @@ for (const engine of ENGINES) {
         assert.deepEqual(await spelledRows(page), ["H Hotel hoh-TELL", "i India IN-dee ah", "/", "4 Four FOW-er", "2 Two TOO"]);
         const { problems, requests } = await finish();
         assert.deepEqual(problems, []);
-        assert.deepEqual(requests, [url()]);
+        // Firefox does not report the request for a page opened from a file, so nothing else may be requested.
+        assert.deepEqual(requests.filter((r) => r !== url()), []);
+        if (how === "from a web server") assert.deepEqual(requests, [url()]);
         if (how === "from a web server") assert.deepEqual(serverRequests.filter((r) => r !== "/favicon.ico"), ["/"]);
       });
     }
