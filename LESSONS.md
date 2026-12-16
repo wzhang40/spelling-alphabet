@@ -16,3 +16,4 @@ What building this taught, especially surprises and mistakes. Lessons marked **(
 ## Testing
 
 - **(general) Run the page's own functions in Node with `vm`.** The spelling logic is tested without a browser by running the script's data and functions in a sandbox, which is fast and catches most faults before the browser tests.
+- **(general) Firefox reports no `request` event for a page opened from a file.** A test that expects exactly one request (the page itself) must allow none when the page is a `file:` URL; it passed in Chromium and WebKit and failed only on GitHub's Firefox run.
